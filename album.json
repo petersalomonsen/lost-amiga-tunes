@@ -1,0 +1,18 @@
+{
+  "title": "The Lost Amiga Tunes",
+  "artist": "Peter Salomonsen",
+  "year": 1993,
+  "tracks": [
+    { "id": "comp-test", "title": "Bølger mot klippen" },
+    { "id": "gw-title", "title": "Gravity Warrior (Title Theme)" },
+    { "id": "gw-missiontext", "title": "Mission Briefing" },
+    { "id": "gw-desert", "title": "Desert" },
+    { "id": "gw-shop", "title": "Shop" },
+    { "id": "gw-bonustune", "title": "Bonus Round" },
+    { "id": "gw-theme-clip", "title": "Theme (Clip)" },
+    { "id": "gw-hiscore", "title": "Hiscore" },
+    { "id": "lcf-hiscore", "title": "LCF Hiscore" },
+    { "id": "gw-levelcompleted", "title": "Level Completed" },
+    { "id": "gw-gameover", "title": "Game Over" }
+  ]
+}

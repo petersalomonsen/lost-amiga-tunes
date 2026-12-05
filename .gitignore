@@ -1,2 +1,4 @@
 renders/
 node_modules/
+album/
+*.wav
