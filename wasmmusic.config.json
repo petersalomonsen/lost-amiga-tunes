@@ -4,6 +4,56 @@
       "name": "Bølger mot klippen",
       "songfilename": "tracks/comp-test/song.js",
       "synthfilename": "tracks/comp-test/synth.ts"
+    },
+    {
+      "name": "LCF Hiscore",
+      "songfilename": "tracks/lcf-hiscore/song.js",
+      "synthfilename": "tracks/lcf-hiscore/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Bonus Tune",
+      "songfilename": "tracks/gw-bonustune/song.js",
+      "synthfilename": "tracks/gw-bonustune/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Desert",
+      "songfilename": "tracks/gw-desert/song.js",
+      "synthfilename": "tracks/gw-desert/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Game Over",
+      "songfilename": "tracks/gw-gameover/song.js",
+      "synthfilename": "tracks/gw-gameover/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Hiscore",
+      "songfilename": "tracks/gw-hiscore/song.js",
+      "synthfilename": "tracks/gw-hiscore/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Level Completed",
+      "songfilename": "tracks/gw-levelcompleted/song.js",
+      "synthfilename": "tracks/gw-levelcompleted/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Mission Text",
+      "songfilename": "tracks/gw-missiontext/song.js",
+      "synthfilename": "tracks/gw-missiontext/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Shop",
+      "songfilename": "tracks/gw-shop/song.js",
+      "synthfilename": "tracks/gw-shop/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Theme (clip)",
+      "songfilename": "tracks/gw-theme-clip/song.js",
+      "synthfilename": "tracks/gw-theme-clip/synth.ts"
+    },
+    {
+      "name": "Gravity Warrior: Title",
+      "songfilename": "tracks/gw-title/song.js",
+      "synthfilename": "tracks/gw-title/synth.ts"
     }
   ],
   "name": "Bølger mot klippen",

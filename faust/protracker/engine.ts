@@ -101,7 +101,32 @@ const funkTable: StaticArray<u8> = [
 
 /** How Paula's output is reconstructed between its sample steps. */
 export const INTERP_HOLD: i32 = 0;    // zero-order hold, like the hardware (bright, aliased)
-export const INTERP_LINEAR: i32 = 1;  // linear between Paula sample points (smoother)
+export const INTERP_LINEAR: i32 = 1;  // linear between Paula sample points (smoother, a little dull)
+export const INTERP_SINC: i32 = 2;    // 8-tap windowed sinc (Lanczos): clean and flat up to each
+                                      // sample's own Nyquist; 4 Paula samples of latency (0.1-1 ms)
+
+// Lanczos-4 kernel, SINC_PHASES fractional positions x 8 taps, each phase normalised to unity gain
+const SINC_PHASES: i32 = 1024;
+const sincTable = new StaticArray<f32>(SINC_PHASES * 8);
+function initSincTable(): void {
+    for (let p = 0; p < SINC_PHASES; p++) {
+        const t = (p as f64) / (SINC_PHASES as f64);
+        let sum: f64 = 0;
+        for (let j = 0; j < 8; j++) {
+            const d = (j as f64) - 3.0 - t;   // distance from the output position, in Paula samples
+            let k: f64 = 1.0;
+            if (Math.abs(d) > 1e-9) {
+                const pd = Math.PI * d;
+                k = (Math.sin(pd) / pd) * (Math.sin(pd / 4.0) / (pd / 4.0));
+            }
+            if (Math.abs(d) >= 4.0) k = 0;
+            sincTable[p * 8 + j] = <f32>k;
+            sum += k;
+        }
+        for (let j = 0; j < 8; j++) sincTable[p * 8 + j] = <f32>(sincTable[p * 8 + j] / sum);
+    }
+}
+initSincTable();
 
 // Sample memory: all samples, then a block of zeros that stands in for
 // Paula's "null sample" (pt2 uses a separate 128 kB zero buffer).
@@ -118,6 +143,7 @@ class PaulaVoice {
     sampleCounter: i32 = 0;
     current: f32 = 0;         // sample point * volume
     previous: f32 = 0;        // for INTERP_LINEAR
+    history: StaticArray<f32> = new StaticArray<f32>(8);   // for INTERP_SINC, oldest first
     delta: f64 = 0;
     phase: f64 = 0;
 
@@ -383,6 +409,9 @@ export class ProTrackerEngine {
         }
         v.previous = v.current;
         v.current = (v.dat0 as f32) * v.storedVol;
+        const h = v.history;
+        for (let j = 0; j < 7; j++) h[j] = h[j + 1];
+        h[7] = v.current;
         v.dat0 = v.dat1;
         v.sampleCounter--;
     }
@@ -396,7 +425,15 @@ export class ProTrackerEngine {
                     v.nextSampleStage = false;
                     this.nextSample(v);
                 }
-                if (this.interpolation == INTERP_LINEAR) {
+                if (this.interpolation == INTERP_SINC) {
+                    // output sits between history[3] and history[4], at the Paula phase
+                    const base = (<i32>(v.phase * (SINC_PHASES as f64)) & (SINC_PHASES - 1)) * 8;
+                    const h = v.history;
+                    s = h[0] * sincTable[base] + h[1] * sincTable[base + 1]
+                      + h[2] * sincTable[base + 2] + h[3] * sincTable[base + 3]
+                      + h[4] * sincTable[base + 4] + h[5] * sincTable[base + 5]
+                      + h[6] * sincTable[base + 6] + h[7] * sincTable[base + 7];
+                } else if (this.interpolation == INTERP_LINEAR) {
                     // the phase runs 0..1 between Paula's sample steps
                     const t = <f32>v.phase;
                     s = v.previous + (v.current - v.previous) * t;

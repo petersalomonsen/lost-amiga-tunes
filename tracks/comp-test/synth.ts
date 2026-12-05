@@ -1,11 +1,13 @@
 // The mix and master for one track. The four Paula voices are MIDI channels
 // 0-3, so the app's volume (CC7), pan (CC10), mute and solo work per voice.
 import { midichannels, outputline, Mastering } from '../mixes/globalimports';
-import { ProTrackerEngine, PaulaChannel, INTERP_LINEAR } from '../faust/protracker/engine';
+import { ProTrackerEngine, PaulaChannel, INTERP_SINC } from '../faust/protracker/engine';
 import { SAMPLE_DATA, SAMPLE_INFO } from '../faust/protracker/samples/comptest';
+import { Amigaair } from '../faust/amigaair';
 import { Amigaroom } from '../faust/amigaroom';
 
 const engine = new ProTrackerEngine(SAMPLE_DATA, SAMPLE_INFO);
+const air = new Amigaair();
 const room = new Amigaroom();
 const mastering = new Mastering();
 
@@ -14,8 +16,8 @@ const mastering = new Mastering();
 const PAN: StaticArray<u8> = [34, 94, 94, 34];
 
 export function initializeMidiSynth(): void {
-    engine.interpolation = INTERP_LINEAR;   // INTERP_HOLD for the raw stepped Paula sound
-    engine.useLowpass = true;               // the A500's fixed ~4.4 kHz output filter
+    engine.interpolation = INTERP_SINC;     // INTERP_LINEAR softer, INTERP_HOLD the raw stepped Paula sound
+    engine.useLowpass = false;              // true = the A500's fixed ~4.4 kHz output filter (authentic, darker)
 
     for (let c = 0; c < 4; c++) {
         const ch = new PaulaChannel(engine, c);
@@ -25,17 +27,23 @@ export function initializeMidiSynth(): void {
         ch.reverb = 0.0;   // the room below replaces the app's built-in reverb send
     }
 
+    air.amount = 0.5;      // harmonic exciter: synthesised top end for the 8-bit samples
+    air.band = 2500;
+    air.drive = 12;
+    air.top = 5000;
+
     room.wet = 0.12;
     room.decay = 1.6;
 
     // --- mastering: set by auto_master / the mastering specialist (probe_mix measures the result) ---
     mastering.gainDb = 4.6;
     mastering.lowMonoHz = 120;
-    mastering.limiterCeilingDb = -1.5;
+    mastering.limiterCeilingDb = -2.2;
     // --- end mastering ---
 }
 
 export function postprocess(): void {
+    air.processOutputline();
     room.processOutputline();
     mastering.processOutputline();
 }

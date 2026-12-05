@@ -2,7 +2,7 @@
 // Render a track offline through the same song compiler, AssemblyScript build
 // and wasm render loop the WebAssembly Music app uses, and write a WAV.
 //
-//   node tools/render.mjs comp-test [out.wav] [--tail 0] [--synth other-synth.ts] [--target streaming|apple|club]
+//   node tools/render.mjs comp-test [out.wav] [--tail 0] [--synth other-synth.ts] [--target streaming|apple|club] [--auto]
 //
 // Needs a checkout of the app: JAVASCRIPTMUSIC=/path/to/javascriptmusic
 // (default: ../javascriptmusic next to this repo).
@@ -40,16 +40,46 @@ const walk = (dir) => {
 };
 walk(path.join(root, 'faust'));
 
+const target = resolveTarget({ target: opt('target', 'streaming') });
 let t = Date.now();
 const events = await compileSong(fs.readFileSync(path.join(root, 'tracks', id, 'song.js'), 'utf8'));
 console.error(`song: ${events.length} events in ${Date.now() - t} ms`);
-t = Date.now();
-const { bytes } = buildSynthWasm(files);
-console.error(`synth: ${bytes.length} bytes wasm in ${Date.now() - t} ms`);
-t = Date.now();
-const r = await renderSong(bytes, events, { sampleRate: rate, tailSeconds: tail });
+
+async function renderAndMeasure(synthSource) {
+    let t = Date.now();
+    const { bytes } = buildSynthWasm({ ...files, 'mixes/midi.mix.ts': synthSource });
+    console.error(`synth: ${bytes.length} bytes wasm in ${Date.now() - t} ms`);
+    t = Date.now();
+    const r = await renderSong(bytes, events, { sampleRate: rate, tailSeconds: tail });
+    console.error(`render: ${(r.left.length / rate).toFixed(2)} s in ${Date.now() - t} ms`);
+    return { r, a: analyzeMix(r.left, r.right, { sampleRate: rate, bpm: 60, songSeconds: r.songSeconds }) };
+}
+
+// --auto: converge mastering.gainDb and mastering.limiterCeilingDb in synth.ts on
+// the target by render + measure (what the app's auto_master does), then write them back
+let synthSource = files['mixes/midi.mix.ts'];
+let { r, a } = await renderAndMeasure(synthSource);
+if (args.includes('--auto')) {
+    const field = (name) => Number((synthSource.match(new RegExp(`mastering\\.${name} = (-?[\\d.]+);`)) || [])[1]);
+    const setField = (name, v) => {
+        const line = `    mastering.${name} = ${v.toFixed(1)};`;
+        const re = new RegExp(`^    mastering\\.${name} = -?[\\d.]+;$`, 'm');
+        synthSource = re.test(synthSource) ? synthSource.replace(re, line)
+            : synthSource.replace('    // --- end mastering ---', `${line}\n    // --- end mastering ---`);
+    };
+    for (let round = 1; round <= 6; round++) {
+        const dl = target.lufs - a.integratedLufs;
+        const over = a.truePeakDb - target.truePeakDb;
+        console.error(`round ${round}: ${a.integratedLufs.toFixed(1)} LUFS, true peak ${a.truePeakDb.toFixed(1)} dBTP`);
+        if (Math.abs(dl) <= 0.4 && over <= 0) break;
+        if (Math.abs(dl) > 0.4) setField('gainDb', (field('gainDb') || 0) + dl);
+        if (over > 0) setField('limiterCeilingDb', (field('limiterCeilingDb') || -1.2) - over - 0.2);
+        ({ r, a } = await renderAndMeasure(synthSource));
+    }
+    if (!opt('synth')) fs.writeFileSync(synthPath, synthSource);
+    console.error(`mastering: gainDb ${field('gainDb')}, limiterCeilingDb ${field('limiterCeilingDb')}${opt('synth') ? '' : ` (written to ${path.relative(root, synthPath)})`}`);
+}
 const left = r.left, right = r.right;
-console.error(`render: ${(left.length / rate).toFixed(2)} s in ${Date.now() - t} ms`);
 
 // 32-bit float WAV
 const n = left.length;
@@ -69,5 +99,4 @@ fs.writeFileSync(out, buf);
 console.error(`wrote ${out} (peak ${(20 * Math.log10(peak || 1e-9)).toFixed(1)} dBFS)`);
 
 // the app's mastering measurement (probe_mix): loudness, true peak, spectrum, stereo
-const target = resolveTarget({ target: opt('target', 'streaming') });
-console.log(formatMixReport(analyzeMix(left, right, { sampleRate: rate, bpm: 60, songSeconds: r.songSeconds }), target));
+console.log(formatMixReport(a, target));
