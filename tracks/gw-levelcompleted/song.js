@@ -157,7 +157,7 @@ A#2 02 C40 | D#3 0A 000 | A#1 00 3F0 | --- 00 A01
 
 const order = [0, 1];
 
-await playModule({ patterns, order, speed: 6, bpm: 125, fade: { after: 2, seconds: 6 }, outroSeconds: 3 });
+await playModule({ patterns, order, speed: 6, bpm: 125, outroSeconds: 3 });
 loopHere();
 
 // ---------------------------------------------------------------------------
@@ -206,7 +206,7 @@ async function playModule({ patterns, order, speed = 6, bpm = 125, outroSeconds 
         visited.add(key);
         const cells = parsed[order[pos]][row];
         const startSpeed = speed, startBpm = bpm;
-        let breakPos = 0, breakFlag = false, jump = false, nextPos = pos + 1, delay = 0, newBpm = 0;
+        let breakPos = 0, breakFlag = false, jump = false, nextPos = pos + 1, delay = 0, newBpm = 0, stop = false;
         const jumpLoop = (c, x) => {
             if (x === 0) { loopRow[c] = row; return; }
             if (loopCount[c] === 0) loopCount[c] = x;
@@ -216,7 +216,8 @@ async function playModule({ patterns, order, speed = 6, bpm = 125, outroSeconds 
             for (let r = breakPos; r <= row; r++) visited.delete(pos * 64 + r);
         };
         cells.forEach(({ cmd, param }, c) => {
-            if (cmd === 0xF && param > 0) { if (param < 32) speed = param; else newBpm = param; }
+            if (cmd === 0xF && param === 0) stop = true;   // F00: ProTracker stops the song after this row
+            else if (cmd === 0xF && param > 0) { if (param < 32) speed = param; else newBpm = param; }
             else if (cmd === 0xB) { nextPos = param; breakPos = 0; jump = true; }
             else if (cmd === 0xD) { breakPos = (param >> 4) * 10 + (param & 0xF); if (breakPos > 63) breakPos = 0; jump = true; }
             else if (cmd === 0xE && (param >> 4) === 0x6) jumpLoop(c, param & 0xF);
@@ -231,6 +232,7 @@ async function playModule({ patterns, order, speed = 6, bpm = 125, outroSeconds 
         rows.push({ cells, time, speed: startSpeed, bpm: startBpm, patternStart: row === 0, pos, row });
         time += tickSeconds(startBpm) + (ticks - 1) * tickSeconds(bpm);   // a new BPM starts on tick 1
 
+        if (stop) break;
         row++;
         if (breakFlag) { row = breakPos; breakPos = 0; }
         if (row >= 64 || jump) { row = breakPos; pos = nextPos; }

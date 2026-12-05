@@ -81,6 +81,8 @@ Don't name a parameter `freq`, because it is reserved for MIDI voices and gets r
   instead of being squashed to -14.
 - **Endings:** looping game tunes (`--fade`) play 2 s past their loop point and fade over
   6 s on the voices' channel volume, before the reverb, so the room still rings out.
+  Songs with `F00` (ProTracker's stop command: Game Over, Hiscore, Level Completed,
+  Mission Text) end on that row, followed by 3 s for the reverb tail.
 
 ### AI-upscaled samples (tried, not used)
 
