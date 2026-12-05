@@ -3,17 +3,19 @@
 import { midichannels, outputline, Mastering } from '../mixes/globalimports';
 import { ProTrackerEngine, PaulaChannel, INTERP_SINC } from '../faust/protracker/engine';
 import { SAMPLE_DATA, SAMPLE_INFO } from '../faust/protracker/samples/gwtitle';
+import { Amigastereo } from '../faust/amigastereo';
 import { Amigaair } from '../faust/amigaair';
 import { Amigaroom } from '../faust/amigaroom';
 
 const engine = new ProTrackerEngine(SAMPLE_DATA, SAMPLE_INFO);
+const stereo = new Amigastereo();
 const air = new Amigaair();
 const room = new Amigaroom();
 const mastering = new Mastering();
 
-// The Amiga pans its voices hard L R R L. 0 = left, 64 = centre, 127 = right:
-// pulling them in blends the two sides like a gentle crossfeed.
-const PAN: StaticArray<u8> = [34, 94, 94, 34];
+// The Amiga's hard L R R L panning; the stereo width is set below with
+// stereo.width (mid/side), which leaves the mono sum untouched.
+const PAN: StaticArray<u8> = [0, 127, 127, 0];
 
 export function initializeMidiSynth(): void {
     engine.interpolation = INTERP_SINC;     // INTERP_LINEAR softer, INTERP_HOLD the raw stepped Paula sound
@@ -27,22 +29,32 @@ export function initializeMidiSynth(): void {
         ch.reverb = 0.0;   // the room below replaces the app's built-in reverb send
     }
 
+    stereo.width = 0.25;   // 1 = Amiga hard L/R, 0 = mono
+
     air.amount = 0.5;      // harmonic exciter: synthesised top end for the 8-bit samples
     air.band = 2500;
     air.drive = 12;
     air.top = 5000;
 
-    room.wet = 0.12;
-    room.decay = 1.6;
+    room.wet = 0.18;       // just enough room to hear it
+    room.decay = 2.0;
 
     // --- mastering: set by auto_master / the mastering specialist (probe_mix measures the result) ---
-    mastering.gainDb = 5.9;
+    mastering.gainDb = 0.1;
     mastering.lowMonoHz = 120;
     mastering.limiterCeilingDb = -3.5;
+    mastering.lowThresholdDb = -12.0;   // gentle glue: 1.5:1 from -12 dB, slow enough not to pump
+    mastering.midThresholdDb = -12.0;
+    mastering.highThresholdDb = -12.0;
+    mastering.compRatio = 1.5;
+    mastering.compAttackMs = 25.0;
+    mastering.compReleaseMs = 250.0;
+    mastering.limiterReleaseMs = 120.0;
     // --- end mastering ---
 }
 
 export function postprocess(): void {
+    stereo.processOutputline();
     air.processOutputline();
     room.processOutputline();
     mastering.processOutputline();

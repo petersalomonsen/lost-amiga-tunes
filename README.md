@@ -34,9 +34,11 @@ ProTracker 2.3D engine compiled to WebAssembly, then mixed and mastered:
 | Path | What it is |
 |---|---|
 | `tracks/<id>/song.js` | the patterns as ProTracker rows (`C-2 05 A04`), the order list, and the runtime that walks it like ProTracker (Bxx, Dxx, E6x, EEx, Fxx) |
-| `tracks/<id>/synth.ts` | the mix: the 4 Paula voices on MIDI channels 0–3 (pan, volume, mute/solo per voice), then Faust exciter → Faust room reverb → the app's `Mastering` chain |
+| `tracks/<id>/synth.ts` | the mix: the 4 Paula voices on MIDI channels 0–3 (pan, volume, mute/solo per voice), then Faust stereo width → exciter → room reverb → the app's `Mastering` chain |
 | `faust/protracker/engine.ts` | the replayer + Paula emulation, a port of [pt2-clone](https://github.com/8bitbubsy/pt2-clone) (BSD-3) |
 | `faust/protracker/samples/<id>.ts` | the 8-bit samples (generated) |
+| `faust/protracker/samples/<id>_hires.ts` | AI-upscaled samples (`tools/upscale.py`), used when synth.ts calls `engine.setHires(...)` |
+| `faust/amigastereo.dsp` | mid/side width (`width` 0 = mono, 1 = the Amiga's hard L/R); the mono sum never changes |
 | `faust/amigaair.dsp` | harmonic exciter: synthesised top end for the 8-bit samples (transpiled to `amigaair.ts`) |
 | `faust/amigaroom.dsp` | Zita room reverb (transpiled to `amigaroom.ts`) |
 | `wasmmusic.config.json` | the track list for the app's song switcher |
@@ -45,8 +47,10 @@ Tools (need a checkout of the app at `../javascriptmusic`, or set `JAVASCRIPTMUS
 
 ```sh
 node tools/mod2song.mjs modules/mod.comp.test comp-test "Bølger mot klippen"   # convert a module
+node tools/mod2song.mjs modules/mod.gw.shop gw-shop "Gravity Warrior: Shop" --fade   # a loop: repeat, then fade out
 node tools/render.mjs comp-test       # render renders/comp-test.wav + the app's loudness report
-node tools/render.mjs comp-test --auto   # also set mastering.gainDb / limiterCeilingDb in synth.ts for -14 LUFS, -1 dBTP
+node tools/render.mjs comp-test --auto   # set mastering.gainDb / limiterCeilingDb in synth.ts: -14 LUFS, -1 dBTP,
+                                         # without turning loud passages down more than 3 dB (--max-gr)
 ```
 
 `mod2song.mjs` regenerates `song.js` and the samples, and keeps an existing
@@ -65,6 +69,34 @@ To change a Faust effect: edit the `.dsp` in the app's Faust editor (it detects
 stereo effects), or transpile it with
 `node ../javascriptmusic/tools/faust2as/faust2asc.js faust/amigaair.dsp --effect --name Amigaair --for-editor --out faust/amigaair.ts`.
 Don't name a parameter `freq`, because it is reserved for MIDI voices and gets renamed.
+
+### Stereo, dynamics, endings
+
+- **Stereo:** the voices keep the Amiga's hard L R R L panning, and `stereo.width = 0.25`
+  narrows them as mid/side. Only the side signal is scaled, so the mono fold-down
+  (phone, mono speaker, a car's summed channel) is unchanged; `render.mjs` reports it
+  (`mono fold-down: -0.1 LU`). Bass below 120 Hz is mono in the master.
+- **Dynamics:** gentle glue compression (1.5:1 from -12 dB, 25/250 ms) and the limiter.
+  `--auto` raises the level only while the loud passages (95th percentile) are turned down
+  by at most 3 dB, so peaky tracks (Shop, Title, Bonus Tune) sit at -15 to -17 LUFS
+  instead of being squashed to -14.
+- **Endings:** looping game tunes (`--fade`) play 2 s past their loop point and fade over
+  6 s on the voices' channel volume, before the reverb, so the room still rings out.
+
+### AI-upscaled samples
+
+`tools/upscale.py` (AudioSR, run locally; `pip install audiosr "setuptools<70"`) makes
+`<id>_hires.ts`:
+
+- Each sample is treated as being at the highest rate it is played at in that song.
+- The hi-res version is the original upsampled exactly, plus only the band AudioSR adds
+  above the original's Nyquist. Everything the sample contained is kept as it is.
+- The engine still runs Paula's DMA, loops and offsets on the original bytes, and reads the
+  hi-res data at the matching position.
+
+`comp-test` has both versions in the song switcher for A/B. With upscaling, the top band
+above 6 kHz is about +2.7 dB, and the spectra below 4 kHz match the original (0.998). Its
+16-bit samples are 5.5 MB of source and compile in about 3.4 s.
 
 ### Accuracy
 

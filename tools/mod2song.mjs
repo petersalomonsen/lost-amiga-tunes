@@ -6,12 +6,14 @@
 //   tracks/<id>/synth.ts               only written if it does not exist yet (it holds the mix/master)
 //   wasmmusic.config.json              the track is added to "allsongs" (the app's song switcher)
 //
-// usage: node tools/mod2song.mjs modules/mod.comp.test comp-test "Bølger mot klippen"
+// usage: node tools/mod2song.mjs modules/mod.comp.test comp-test "Bølger mot klippen" [--fade]
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-const [modPath, id, title] = process.argv.slice(2);
+const cli = process.argv.slice(2);
+const fadeLoop = cli.includes('--fade');   // the song loops: play past the loop point and fade out
+const [modPath, id, title] = cli.filter((a) => a !== '--fade');
 if (!modPath || !id) {
     console.error('usage: node tools/mod2song.mjs <module> <track-id> [title]');
     process.exit(2);
@@ -138,7 +140,9 @@ const songJs = [
     '',
     `const order = [${order.join(', ')}];`,
     '',
-    'await playModule({ patterns, order, speed: 6, bpm: 125, outroSeconds: 2 });',
+    fadeLoop
+        ? 'await playModule({ patterns, order, speed: 6, bpm: 125, fade: { after: 2, seconds: 6 }, outroSeconds: 3 });'
+        : 'await playModule({ patterns, order, speed: 6, bpm: 125, outroSeconds: 3 });',
     'loopHere();',
     '',
     runtime.trimEnd(),

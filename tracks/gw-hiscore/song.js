@@ -763,7 +763,7 @@ patterns[10] = `
 
 const order = [0, 1, 2, 3, 4, 5, 7, 6, 8, 9, 10];
 
-await playModule({ patterns, order, speed: 6, bpm: 125, outroSeconds: 2 });
+await playModule({ patterns, order, speed: 6, bpm: 125, outroSeconds: 3 });
 loopHere();
 
 // ---------------------------------------------------------------------------
@@ -775,8 +775,12 @@ loopHere();
 // synth.ts as control changes, one row ahead of time. The engine starts every
 // row on its own sample-accurate clock. A note-on per tracker note is sent on
 // MIDI channels 0-3 too, so the app's note display follows the music.
+//
+// fade: { after, seconds } for songs that loop: play on past the loop point
+// and fade the four voices out (channel volume, before the reverb) starting
+// `after` seconds into the repeat. outroSeconds: time left for the reverb tail.
 // ---------------------------------------------------------------------------
-async function playModule({ patterns, order, speed = 6, bpm = 125, outroSeconds = 0 }) {
+async function playModule({ patterns, order, speed = 6, bpm = 125, outroSeconds = 0, fade = null }) {
     const NOTE_NAMES = ['C-', 'C#', 'D-', 'D#', 'E-', 'F-', 'F#', 'G-', 'G#', 'A-', 'A#', 'B-'];
     const parsed = patterns.map((text, p) => text.trim().split('\n').map((line, r) => {
         const cells = line.trim().split('|').map((cell) => {
@@ -795,10 +799,16 @@ async function playModule({ patterns, order, speed = 6, bpm = 125, outroSeconds 
     const rows = [];
     const visited = new Set();
     const loopRow = [0, 0, 0, 0], loopCount = [0, 0, 0, 0];
-    let pos = 0, row = 0, time = 0;
-    while (pos < order.length && rows.length < 50000) {
+    let pos = 0, row = 0, time = 0, loopTime = null;
+    while (rows.length < 50000 && (loopTime === null || time < loopTime + fade.after + fade.seconds)) {
+        if (pos >= order.length) { pos = 0; }   // past the last position ProTracker wraps to the first
         const key = pos * 64 + row;
-        if (visited.has(key)) break;   // a jump back to a row already played: the song has ended
+        if (visited.has(key) || (pos === 0 && row === 0 && rows.length > 0)) {
+            // back at a row already played: the song has ended (or loops, when fading)
+            if (!fade || loopTime !== null) break;
+            loopTime = time;
+            visited.clear();
+        }
         visited.add(key);
         const cells = parsed[order[pos]][row];
         const startSpeed = speed, startBpm = bpm;
@@ -831,40 +841,52 @@ async function playModule({ patterns, order, speed = 6, bpm = 125, outroSeconds 
         if (breakFlag) { row = breakPos; breakPos = 0; }
         if (row >= 64 || jump) { row = breakPos; pos = nextPos; }
     }
-    const endTime = time;
+    const fadeStart = loopTime === null ? null : loopTime + fade.after;
+    const endTime = loopTime === null ? time : fadeStart + fade.seconds;
 
-    // --- pass 2: send it
-    const out = createTrack(0);
-    const send = (msg) => out.output.sendMessage(msg);
-    const sendRow = (i) => {
-        const r = rows[i];
+    // --- pass 2: every message with its time, then send them in time order
+    const events = [];
+    const at = (t, msg) => events.push({ t, msg, n: events.length });
+    for (let c = 0; c < 4; c++) at(0, [0xb0 + c, 7, 127]);   // full volume (a fade from an earlier loop must not stick)
+    rows.forEach((r, i) => {
+        const ahead = i === 0 ? 0 : rows[i - 1].time;          // row data goes out one row early
         if (i === 0 || r.patternStart) {
-            send([0xb0, 116, r.bpm & 0x7f]);
-            send([0xb0, 117, r.bpm >> 7]);
-            send([0xb0, 118, r.speed]);
+            at(ahead, [0xb0, 116, r.bpm & 0x7f]);
+            at(ahead, [0xb0, 117, r.bpm >> 7]);
+            at(ahead, [0xb0, 118, r.speed]);
         }
         r.cells.forEach(({ note, sample, cmd, param }, c) => {
             const cc = 20 + c * 5;
-            if (note) send([0xb0, cc, note]);
-            if (sample) send([0xb0, cc + 1, sample]);
-            if (cmd) send([0xb0, cc + 2, cmd]);
-            if (param >> 4) send([0xb0, cc + 3, param >> 4]);
-            if (param & 0xF) send([0xb0, cc + 4, param & 0xF]);
+            if (note) at(ahead, [0xb0, cc, note]);
+            if (sample) at(ahead, [0xb0, cc + 1, sample]);
+            if (cmd) at(ahead, [0xb0, cc + 2, cmd]);
+            if (param >> 4) at(ahead, [0xb0, cc + 3, param >> 4]);
+            if (param & 0xF) at(ahead, [0xb0, cc + 4, param & 0xF]);
         });
-        send([0xb0, 119, i & 0x7f]);
-    };
+        at(ahead, [0xb0, 119, i & 0x7f]);
+    });
     const shown = [0, 0, 0, 0];
-    sendRow(0);
-    for (let i = 0; i < rows.length; i++) {
-        await waitForBeat(rows[i].time);
-        rows[i].cells.forEach(({ note, cmd }, c) => {
-            if (!note || cmd === 3 || cmd === 5) return;   // tone portamento slides, it does not retrigger
-            if (shown[c]) send([0x80 + c, shown[c], 0]);
-            shown[c] = 47 + note;
-            send([0x90 + c, shown[c], 100]);
-        });
-        if (i + 1 < rows.length) sendRow(i + 1);
+    rows.forEach((r) => r.cells.forEach(({ note, cmd }, c) => {
+        if (!note || cmd === 3 || cmd === 5) return;   // tone portamento slides, it does not retrigger
+        if (shown[c]) at(r.time, [0x80 + c, shown[c], 0]);
+        shown[c] = 47 + note;
+        at(r.time, [0x90 + c, shown[c], 100]);
+    }));
+    if (fadeStart !== null) {
+        const steps = Math.max(1, Math.round(fade.seconds * 20));
+        for (let k = 1; k <= steps; k++) {
+            const v = Math.round(127 * (1 - k / steps));   // CC7 is a dB curve: this fades smoothly to silence
+            for (let c = 0; c < 4; c++) at(fadeStart + fade.seconds * k / steps, [0xb0 + c, 7, v]);
+        }
+    }
+    shown.forEach((n, c) => { if (n) at(endTime + outroSeconds, [0x80 + c, n, 0]); });
+    events.sort((a, b) => a.t - b.t || a.n - b.n);
+
+    const out = createTrack(0);
+    let now = 0;
+    for (const e of events) {
+        if (e.t > now) { await waitForBeat(e.t); now = e.t; }
+        out.output.sendMessage(e.msg);
     }
     await waitForBeat(endTime + outroSeconds);
-    shown.forEach((n, c) => { if (n) send([0x80 + c, n, 0]); });
 }

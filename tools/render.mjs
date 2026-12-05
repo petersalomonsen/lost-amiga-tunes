@@ -2,7 +2,7 @@
 // Render a track offline through the same song compiler, AssemblyScript build
 // and wasm render loop the WebAssembly Music app uses, and write a WAV.
 //
-//   node tools/render.mjs comp-test [out.wav] [--tail 0] [--synth other-synth.ts] [--target streaming|apple|club] [--auto]
+//   node tools/render.mjs comp-test [out.wav] [--tail 0] [--synth other-synth.ts] [--target streaming|apple|club] [--auto [--max-gr 3]]
 //
 // Needs a checkout of the app: JAVASCRIPTMUSIC=/path/to/javascriptmusic
 // (default: ../javascriptmusic next to this repo).
@@ -55,11 +55,35 @@ async function renderAndMeasure(synthSource) {
     return { r, a: analyzeMix(r.left, r.right, { sampleRate: rate, bpm: 60, songSeconds: r.songSeconds }) };
 }
 
+// How much the master turns loud passages down: 50 ms RMS of the mastered
+// render against the unmastered one (mastering bypassed) times the input gain.
+function gainReduction(post, pre, gainDb) {
+    const w = Math.round(rate * 0.05), m = Math.floor(Math.min(post.left.length, pre.left.length) / w);
+    const g = 10 ** (gainDb / 20), A = [], B = [];
+    for (let i = 0; i < m; i++) {
+        let ea = 0, eb = 0;
+        for (let j = i * w; j < (i + 1) * w; j++) {
+            ea += post.left[j] ** 2 + post.right[j] ** 2;
+            eb += pre.left[j] ** 2 + pre.right[j] ** 2;
+        }
+        A.push(Math.sqrt(ea / w)); B.push(Math.sqrt(eb / w) * g);
+    }
+    const loudest = Math.max(...B);
+    const gr = [];
+    for (let i = 0; i < m; i++) if (B[i] > loudest * 10 ** (-30 / 20)) gr.push(20 * Math.log10((B[i] + 1e-9) / (A[i] + 1e-9)));
+    gr.sort((x, y) => x - y);
+    return { median: gr[Math.floor(gr.length / 2)], p95: gr[Math.floor(gr.length * 0.95)] };
+}
+
 // --auto: converge mastering.gainDb and mastering.limiterCeilingDb in synth.ts on
-// the target by render + measure (what the app's auto_master does), then write them back
+// the target by render + measure (what the app's auto_master does), then write them back.
+// --max-gr <dB> (default 3): stop raising the level when the master turns the loud
+// passages (95th percentile) down by more than this; such a track ends up quieter
+// than the target instead of squashed.
 let synthSource = files['mixes/midi.mix.ts'];
 let { r, a } = await renderAndMeasure(synthSource);
 if (args.includes('--auto')) {
+    const maxGr = Number(opt('max-gr', 3));
     const field = (name) => Number((synthSource.match(new RegExp(`mastering\\.${name} = (-?[\\d.]+);`)) || [])[1]);
     const setField = (name, v) => {
         const line = `    mastering.${name} = ${v.toFixed(1)};`;
@@ -67,17 +91,29 @@ if (args.includes('--auto')) {
         synthSource = re.test(synthSource) ? synthSource.replace(re, line)
             : synthSource.replace('    // --- end mastering ---', `${line}\n    // --- end mastering ---`);
     };
-    for (let round = 1; round <= 6; round++) {
+    // reference: the same filters, no compressor (1:1) and 20 dB less gain so the limiter never acts
+    const reference = () => synthSource.replace(/^    mastering\.processOutputline\(\);$/m,
+        `    mastering.compRatio = 1; mastering.gainDb = ${(field('gainDb') || 0) - 20};\n    mastering.processOutputline();`);
+    const refGainDb = (field('gainDb') || 0) - 20;
+    const pre = (await renderAndMeasure(reference())).r;
+    let gr;
+    for (let round = 1; round <= 8; round++) {
+        gr = gainReduction(r, pre, (field('gainDb') || 0) - refGainDb);
         const dl = target.lufs - a.integratedLufs;
         const over = a.truePeakDb - target.truePeakDb;
-        console.error(`round ${round}: ${a.integratedLufs.toFixed(1)} LUFS, true peak ${a.truePeakDb.toFixed(1)} dBTP`);
-        if (Math.abs(dl) <= 0.4 && over <= 0) break;
-        if (Math.abs(dl) > 0.4) setField('gainDb', (field('gainDb') || 0) + dl);
+        console.error(`round ${round}: ${a.integratedLufs.toFixed(1)} LUFS, true peak ${a.truePeakDb.toFixed(1)} dBTP, gain reduction median ${gr.median.toFixed(1)} / 95% ${gr.p95.toFixed(1)} dB`);
+        let step = 0;
+        if (gr.p95 > maxGr + 0.3) step = maxGr - gr.p95;                       // too squashed: back off
+        else if (dl < -0.4) step = dl;                                           // too loud
+        else if (dl > 0.4 && gr.p95 < maxGr - 0.3) step = Math.min(dl, maxGr - gr.p95);   // louder, within the budget
+        if (step === 0 && over <= 0) break;
+        if (step !== 0) setField('gainDb', (field('gainDb') || 0) + step);
         if (over > 0) setField('limiterCeilingDb', (field('limiterCeilingDb') || -1.2) - over - 0.2);
         ({ r, a } = await renderAndMeasure(synthSource));
     }
+    gr = gainReduction(r, pre, (field('gainDb') || 0) - refGainDb);
     if (!opt('synth')) fs.writeFileSync(synthPath, synthSource);
-    console.error(`mastering: gainDb ${field('gainDb')}, limiterCeilingDb ${field('limiterCeilingDb')}${opt('synth') ? '' : ` (written to ${path.relative(root, synthPath)})`}`);
+    console.error(`mastering: gainDb ${field('gainDb')}, limiterCeilingDb ${field('limiterCeilingDb')}, gain reduction median ${gr.median.toFixed(1)} / 95% ${gr.p95.toFixed(1)} dB${opt('synth') ? '' : ` (written to ${path.relative(root, synthPath)})`}`);
 }
 const left = r.left, right = r.right;
 
@@ -100,3 +136,7 @@ console.error(`wrote ${out} (peak ${(20 * Math.log10(peak || 1e-9)).toFixed(1)} 
 
 // the app's mastering measurement (probe_mix): loudness, true peak, spectrum, stereo
 console.log(formatMixReport(a, target));
+// mono fold-down: how much quieter (L+R)/2 plays than the stereo mix (0 = fully mono-safe)
+const mono = left.map((x, i) => (x + right[i]) * 0.5);
+const am = analyzeMix(mono, mono, { sampleRate: rate, bpm: 60, songSeconds: r.songSeconds });
+console.log(`mono fold-down: ${(am.integratedLufs - a.integratedLufs).toFixed(1)} LU (mono speaker / phone / summed car channel)`);

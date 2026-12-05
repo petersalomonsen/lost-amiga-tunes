@@ -144,6 +144,10 @@ class PaulaVoice {
     current: f32 = 0;         // sample point * volume
     previous: f32 = 0;        // for INTERP_LINEAR
     history: StaticArray<f32> = new StaticArray<f32>(8);   // for INTERP_SINC, oldest first
+    wordAddr: i32 = 0;        // address of the word last fetched by DMA
+    curAddr: i32 = 0;         // address of the byte Paula is outputting now
+    curVol: f32 = 0;          // volume latched with it
+    hiSample: i32 = -1;       // hi-res path: the sample curAddr was last found in
     delta: f64 = 0;
     phase: f64 = 0;
 
@@ -198,6 +202,13 @@ export class ProTrackerEngine {
 
     periodToDeltaDiv: f64 = PAULA_PAL_CLK / (SAMPLERATE as f64);
     interpolation: i32 = INTERP_LINEAR;
+
+    // Optional hi-res samples (tools/upscale.py): Paula's DMA, loops and
+    // offsets still run on the original bytes; the voice output is read from
+    // the hi-res data at the matching position.
+    useHires: bool = false;
+    hiresInfo: StaticArray<f64> = new StaticArray<f64>(0);   // per sample: offset, length, factor
+    hiresData: StaticArray<i16> = new StaticArray<i16>(0);
 
     // A500 output filters (applied per voice; they are linear, so this equals
     // filtering the stereo mix like the hardware does)
@@ -258,6 +269,44 @@ export class ProTrackerEngine {
         this.hpB1 = <f32>hpB1;
         this.hpA0 = <f32>(1.0 - hpB1);
         this.setTempo(125);
+    }
+
+    setHires(info: StaticArray<f64>, data: StaticArray<i16>): void {
+        this.hiresInfo = info;
+        this.hiresData = data;
+        this.useHires = true;
+    }
+
+    findSample(addr: i32): i32 {
+        for (let i = 0; i < 31; i++) {
+            const off = this.sampleInfo[i * 6];
+            if (addr >= off && addr < off + this.sampleInfo[i * 6 + 1]) return i;
+        }
+        return -1;
+    }
+
+    /** The voice's output from the hi-res sample, or NaN if this sample has none. */
+    hiresFrame(v: PaulaVoice): f32 {
+        const addr = v.curAddr;
+        let si = v.hiSample;
+        if (si < 0 || addr < this.sampleInfo[si * 6] || addr >= this.sampleInfo[si * 6] + this.sampleInfo[si * 6 + 1]) {
+            si = this.findSample(addr);
+            v.hiSample = si;
+        }
+        if (si < 0 || si * 3 + 2 >= this.hiresInfo.length) return NaN;
+        const factor = this.hiresInfo[si * 3 + 2];
+        if (factor <= 0) return NaN;
+        const hiOff = <i32>this.hiresInfo[si * 3];
+        const hiLen = <i32>this.hiresInfo[si * 3 + 1];
+        const pos = ((addr - this.sampleInfo[si * 6]) as f64 + v.phase) * factor;
+        const ip = <i32>Math.floor(pos);
+        const base = (<i32>((pos - (ip as f64)) * (SINC_PHASES as f64)) & (SINC_PHASES - 1)) * 8;
+        let sum: f32 = 0;
+        for (let j = 0; j < 8; j++) {
+            const idx = ip - 3 + j;
+            if (idx >= 0 && idx < hiLen) sum += (<f32>this.hiresData[hiOff + idx]) * sincTable[base + j];
+        }
+        return sum * (1.0 / 256.0) * v.curVol;
     }
 
     // ---------------------------------------------------------------- input
@@ -403,10 +452,13 @@ export class ProTrackerEngine {
                 }
             }
             v.sampleJustStarted = false;
+            v.wordAddr = v.location;
             v.dat0 = this.readMem(v.location++);
             v.dat1 = this.readMem(v.location++);
             v.sampleCounter = 2;
         }
+        v.curAddr = v.wordAddr + (2 - v.sampleCounter);
+        v.curVol = v.storedVol;
         v.previous = v.current;
         v.current = (v.dat0 as f32) * v.storedVol;
         const h = v.history;
@@ -425,7 +477,11 @@ export class ProTrackerEngine {
                     v.nextSampleStage = false;
                     this.nextSample(v);
                 }
-                if (this.interpolation == INTERP_SINC) {
+                let hi: f32 = NaN;
+                if (this.useHires) hi = this.hiresFrame(v);
+                if (hi == hi) {
+                    s = hi;
+                } else if (this.interpolation == INTERP_SINC) {
                     // output sits between history[3] and history[4], at the Paula phase
                     const base = (<i32>(v.phase * (SINC_PHASES as f64)) & (SINC_PHASES - 1)) * 8;
                     const h = v.history;
