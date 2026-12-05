@@ -1,11 +1,41 @@
 // ProTracker 2.3D replayer + Paula voice emulation, in AssemblyScript.
 //
 // Port of the replayer and Paula emulation from pt2-clone by Olav Sørensen
-// (8bitbubsy), https://github.com/8bitbubsy/pt2-clone — BSD 3-Clause License,
-// Copyright (c) 2010-2026, Olav Sørensen. All rights reserved. Redistribution
-// and use in source and binary forms, with or without modification, are
-// permitted provided that the conditions of that license are met (retain this
-// notice; see https://github.com/8bitbubsy/pt2-clone/blob/master/LICENSE).
+// (8bitbubsy), https://github.com/8bitbubsy/pt2-clone, under its license:
+//
+//   BSD 3-Clause License
+//
+//   Copyright (c) 2010-2026, Olav Sørensen
+//   All rights reserved.
+//
+//   Redistribution and use in source and binary forms, with or without
+//   modification, are permitted provided that the following conditions are met:
+//
+//   1. Redistributions of source code must retain the above copyright notice, this
+//      list of conditions and the following disclaimer.
+//
+//   2. Redistributions in binary form must reproduce the above copyright notice,
+//      this list of conditions and the following disclaimer in the documentation
+//      and/or other materials provided with the distribution.
+//
+//   3. Neither the name of the copyright holder nor the names of its
+//      contributors may be used to endorse or promote products derived from
+//      this software without specific prior written permission.
+//
+//   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+//   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+//   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+//   DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+//   FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+//   DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+//   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+//   CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+//   OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+//   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//
+// The AssemblyScript port, the row queue and clock, the sinc and hi-res sample
+// paths and the MIDI channel integration are Copyright (c) 2026 Peter J.
+// Salomonsen, all rights reserved (see LICENSE in the repository root).
 //
 // How it is driven (see the runtime at the bottom of each tracks/*/song.js):
 // the song sends each pattern row as MIDI control changes, ONE ROW AHEAD of

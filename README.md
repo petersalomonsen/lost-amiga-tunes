@@ -105,3 +105,9 @@ handle the top end differently.
 portamento, retrigger, pattern delay). Compared per channel with the sinc engine, their
 envelopes agree within 0.15–0.99 dB median, and their 100 ms spectra (60 Hz–4 kHz, so
 pitch) correlate 1.000 at the median, with 97–100 % of windows above 0.9.
+
+## License
+
+Copyright (c) 1993-2026 Peter J. Salomonsen. All rights reserved: see [LICENSE](LICENSE).
+Third-party components (the pt2-clone replayer port, the Faust libraries) keep their own
+licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
