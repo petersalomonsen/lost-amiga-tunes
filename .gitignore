@@ -2,3 +2,4 @@ renders/
 node_modules/
 album/
 *.wav
+.DS_Store
