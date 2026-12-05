@@ -37,7 +37,6 @@ ProTracker 2.3D engine compiled to WebAssembly, then mixed and mastered:
 | `tracks/<id>/synth.ts` | the mix: the 4 Paula voices on MIDI channels 0–3 (pan, volume, mute/solo per voice), then Faust stereo width → exciter → room reverb → the app's `Mastering` chain |
 | `faust/protracker/engine.ts` | the replayer + Paula emulation, a port of [pt2-clone](https://github.com/8bitbubsy/pt2-clone) (BSD-3) |
 | `faust/protracker/samples/<id>.ts` | the 8-bit samples (generated) |
-| `faust/protracker/samples/<id>_hires.ts` | AI-upscaled samples (`tools/upscale.py`), used when synth.ts calls `engine.setHires(...)` |
 | `faust/amigastereo.dsp` | mid/side width (`width` 0 = mono, 1 = the Amiga's hard L/R); the mono sum never changes |
 | `faust/amigaair.dsp` | harmonic exciter: synthesised top end for the 8-bit samples (transpiled to `amigaair.ts`) |
 | `faust/amigaroom.dsp` | Zita room reverb (transpiled to `amigaroom.ts`) |
@@ -83,20 +82,12 @@ Don't name a parameter `freq`, because it is reserved for MIDI voices and gets r
 - **Endings:** looping game tunes (`--fade`) play 2 s past their loop point and fade over
   6 s on the voices' channel volume, before the reverb, so the room still rings out.
 
-### AI-upscaled samples
+### AI-upscaled samples (tried, not used)
 
-`tools/upscale.py` (AudioSR, run locally; `pip install audiosr "setuptools<70"`) makes
-`<id>_hires.ts`:
-
-- Each sample is treated as being at the highest rate it is played at in that song.
-- The hi-res version is the original upsampled exactly, plus only the band AudioSR adds
-  above the original's Nyquist. Everything the sample contained is kept as it is.
-- The engine still runs Paula's DMA, loops and offsets on the original bytes, and reads the
-  hi-res data at the matching position.
-
-`comp-test` has both versions in the song switcher for A/B. With upscaling, the top band
-above 6 kHz is about +2.7 dB, and the spectra below 4 kHz match the original (0.998). Its
-16-bit samples are 5.5 MB of source and compile in about 3.4 s.
+`tools/upscale.py` (AudioSR) and the engine's hi-res path (`engine.setHires`) are kept,
+but no track uses them. On `comp-test` the model added only about +2 dB above 6 kHz, and
+it extended the samples' 8-bit hiss into audible high-frequency noise, which was most
+noticeable on looped pads.
 
 ### Accuracy
 

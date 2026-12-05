@@ -6,11 +6,6 @@
       "synthfilename": "tracks/comp-test/synth.ts"
     },
     {
-      "name": "Bølger mot klippen (AI-upscaled samples)",
-      "songfilename": "tracks/comp-test/song.js",
-      "synthfilename": "tracks/comp-test/synth-upscaled.ts"
-    },
-    {
       "name": "LCF Hiscore",
       "songfilename": "tracks/lcf-hiscore/song.js",
       "synthfilename": "tracks/lcf-hiscore/synth.ts"
