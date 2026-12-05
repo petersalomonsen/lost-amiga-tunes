@@ -34,7 +34,7 @@
 //   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
 // The AssemblyScript port, the row queue and clock, the sinc and hi-res sample
-// paths and the MIDI channel integration are Copyright (c) 2026 Peter J.
+// paths and the MIDI channel integration are Copyright (c) 2026 Peter Johan
 // Salomonsen, all rights reserved (see LICENSE in the repository root).
 //
 // How it is driven (see the runtime at the bottom of each tracks/*/song.js):

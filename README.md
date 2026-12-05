@@ -41,6 +41,8 @@ ProTracker 2.3D engine compiled to WebAssembly, then mixed and mastered:
 | `faust/amigaair.dsp` | harmonic exciter: synthesised top end for the 8-bit samples (transpiled to `amigaair.ts`) |
 | `faust/amigaroom.dsp` | Zita room reverb (transpiled to `amigaroom.ts`) |
 | `wasmmusic.config.json` | the track list for the app's song switcher |
+| `album.json`, `tools/album.mjs` | running order and titles; renders the distribution WAVs to `album/` |
+| `amiga-tools/` | my 1993 68000 sources for recording and processing the samples (see its README) |
 
 Tools (need a checkout of the app at `../javascriptmusic`, or set `JAVASCRIPTMUSIC`):
 
@@ -108,6 +110,7 @@ pitch) correlate 1.000 at the median, with 97–100 % of windows above 0.9.
 
 ## License
 
-Copyright (c) 1993-2026 Peter J. Salomonsen. All rights reserved: see [LICENSE](LICENSE).
+Copyright (c) 1993-2026 Peter Johan Salomonsen. All rights reserved: see [LICENSE](LICENSE). The
+original sounds on the sample cassettes the samples were recorded from belong to their owners.
 Third-party components (the pt2-clone replayer port, the Faust libraries) keep their own
 licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
