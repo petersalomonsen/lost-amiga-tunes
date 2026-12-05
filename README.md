@@ -24,3 +24,38 @@ Total about 11:16. Order above is the source list, not a running order.
 
 The original modules are kept unchanged. The full archive of my Amiga work
 is in the `amigastuff` repo.
+
+## Remaster project (WebAssembly Music)
+
+This repo is also a [WebAssembly Music](https://webassemblymusic.pages.dev/)
+project. Each track is the original module data as code, played by a
+ProTracker 2.3D engine compiled to WebAssembly, then mixed and mastered:
+
+| Path | What it is |
+|---|---|
+| `tracks/<id>/song.js` | the patterns as ProTracker rows (`C-2 05 A04`), the order list, and the runtime that walks it like ProTracker (Bxx, Dxx, E6x, EEx, Fxx) |
+| `tracks/<id>/synth.ts` | the mix: the 4 Paula voices on MIDI channels 0–3 (pan, volume, mute/solo per voice), Faust room reverb, and the app's `Mastering` chain |
+| `faust/protracker/engine.ts` | the replayer + Paula emulation, a port of [pt2-clone](https://github.com/8bitbubsy/pt2-clone) (BSD-3) |
+| `faust/protracker/samples/<id>.ts` | the 8-bit samples (generated) |
+| `faust/amigaroom.dsp` | the Faust reverb (transpiled to `amigaroom.ts`) |
+| `wasmmusic.config.json` | the track list for the app's song switcher |
+
+Tools (need a checkout of the app at `../javascriptmusic`, or set `JAVASCRIPTMUSIC`):
+
+```sh
+node tools/mod2song.mjs modules/mod.comp.test comp-test "Bølger mot klippen"   # convert a module
+node tools/render.mjs comp-test       # render renders/comp-test.wav + the app's loudness report
+```
+
+`mod2song.mjs` regenerates `song.js` and the samples, and keeps an existing
+`synth.ts` (that is where the mix and master settings live).
+
+### Accuracy
+
+`comp-test`, rendered raw (hard Amiga panning, no reverb or mastering), was compared
+channel by channel with `openmpt123`. With the A500 filter off on both sides, the
+loudness envelopes agree within 0.35–0.67 dB median over 2-second sections, and the
+timing agrees within 35 ms over the whole song. The engine uses ProTracker's exact CIA
+timer formula, so some of that drift may come from openmpt. The remaining differences
+are on high-pitched samples, where linear interpolation (ours) and 8-tap sinc (openmpt)
+handle the top end differently.

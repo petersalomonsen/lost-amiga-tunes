@@ -1,0 +1,12 @@
+{
+  "allsongs": [
+    {
+      "name": "Bølger mot klippen",
+      "songfilename": "tracks/comp-test/song.js",
+      "synthfilename": "tracks/comp-test/synth.ts"
+    }
+  ],
+  "name": "Bølger mot klippen",
+  "songfilename": "tracks/comp-test/song.js",
+  "synthfilename": "tracks/comp-test/synth.ts"
+}
