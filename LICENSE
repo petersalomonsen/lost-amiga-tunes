@@ -49,10 +49,26 @@ Nothing in this file restricts the rights those licenses grant for those portion
 Peter Johan Salomonsen's own modifications and additions to them are covered by
 section 1.
 
-5. No license granted
+5. Sharing the original modules
 
-To the extent of the rights described in section 1, no part of this repository may be
+In the spirit of Amiga Music Preservation, anyone may copy, archive and share the
+original ProTracker modules in modules/, and play them in any player, provided that:
+
+  - the module files are shared unmodified, including their song and sample names;
+  - they are shared free of charge (for example in module archives such as AMP,
+    Modland, Aminet and scene.org, on disk magazines, music disks, BBSes and other
+    demoscene and retro-computing communities);
+  - Peter Salomonsen is credited as the composer where credits are shown.
+
+This permission covers the original module files only, not the album recordings,
+the remastered versions or anything else in this repository. Using the music in a
+production of your own (a demo, a game, a video or a remix) needs permission; ask.
+
+6. No other license granted
+
+Except as stated in sections 4 and 5, and to the extent of the rights described in
+section 1, no part of this repository may be
 reproduced, distributed, publicly performed, broadcast, communicated to the public,
 adapted, remixed, sampled or otherwise used without the prior written permission of
 the copyright holder. Access to this repository, or to any copy of it, does not grant
-any license or other right, except as stated in section 4.
+any license or other right.

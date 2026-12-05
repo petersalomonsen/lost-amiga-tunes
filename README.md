@@ -111,7 +111,9 @@ pitch) correlate 1.000 at the median, with 97–100 % of windows above 0.9.
 
 ## License
 
-Copyright (c) 1993-2026 Peter Johan Salomonsen. All rights reserved: see [LICENSE](LICENSE). The
+Copyright (c) 1993-2026 Peter Johan Salomonsen. All rights reserved: see [LICENSE](LICENSE).
+The original modules in `modules/` may be shared freely and unmodified in the demoscene and
+module archives, in the spirit of Amiga Music Preservation (LICENSE, section 5). The
 original sounds on the sample cassettes the samples were recorded from belong to their owners.
 Third-party components (the pt2-clone replayer port, the Faust libraries) keep their own
 licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
