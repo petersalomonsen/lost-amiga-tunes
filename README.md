@@ -42,6 +42,7 @@ ProTracker 2.3D engine compiled to WebAssembly, then mixed and mastered:
 | `faust/amigaroom.dsp` | Zita room reverb (transpiled to `amigaroom.ts`) |
 | `wasmmusic.config.json` | the track list for the app's song switcher |
 | `album.json`, `tools/album.mjs` | running order and titles; renders the distribution WAVs to `album/` |
+| `artwork/cover.png`, `tools/cover.py` | the album cover (3000×3000): pattern 5 of Gravity Warrior's Hiscore in phosphor green, neon title (`python tools/cover.py`, needs Pillow) |
 | `amiga-tools/` | my 1993 68000 sources for recording and processing the samples (see its README) |
 
 Tools (need a checkout of the app at `../javascriptmusic`, or set `JAVASCRIPTMUSIC`):

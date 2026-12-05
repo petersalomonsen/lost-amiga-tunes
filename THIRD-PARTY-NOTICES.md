@@ -94,3 +94,13 @@ The tracks are compiled and rendered with [WebAssembly Music](https://github.com
 GPL v3 section 7 (`LICENSE-EXCEPTION.md` in that repository) states that songs, synth code,
 effects and other content compiled with or played by it, and the audio produced from that
 combination, do not have to be licensed under the GPL.
+
+## Fonts (album cover)
+
+`tools/cover.py` uses two fonts from Google Fonts, kept in `tools/fonts/` with their
+licenses. Both are under the SIL Open Font License 1.1, which allows their use in artwork
+for commercial products:
+
+- **VT323**, Copyright 2011 The VT323 Project Authors (`tools/fonts/vt323-OFL.txt`)
+- **Monoton**, Copyright (c) 2011 Vernon Adams, Reserved Font Name "Monoton"
+  (`tools/fonts/monoton-OFL.txt`)
