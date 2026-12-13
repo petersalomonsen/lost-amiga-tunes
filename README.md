@@ -4,11 +4,20 @@ Album project: ProTracker modules I made on the Amiga in the early 1990s,
 most of them written for *Gravity Warrior*, a game we worked on in
 Pure Metal Coders (PMC) that was never released.
 
+## Listen
+
+[![The Lost Amiga Tunes](artwork/cover-preview.png)](https://distrokid.com/hyperfollow/petersalomonsen/the-lost-amiga-tunes)
+
+**The Lost Amiga Tunes** by Peter Salomonsen is out on **December 16, 2026** on
+Spotify, Apple Music and the other streaming services.
+Pre-save it, or listen once it's out:
+**<https://distrokid.com/hyperfollow/petersalomonsen/the-lost-amiga-tunes>**
+
 ## Source modules (`modules/`)
 
 | # | Module | Length | Notes |
 |---|---|---|---|
-| 1 | `mod.comp.test` | 1:47 | Also saved as "Bølger mot klippen". Favourite. |
+| 1 | `mod.bolger mot klippen` | 1:47 | "Bølger mot klippen" (waves against the cliff), 1993. Not from the game: my own unfinished entry for a music competition (hence `comp.test`, its other file name; same song, different title). Favourite. |
 | 2 | `mod.lcf.hiscore` | 1:27 | Signed "peter j. salomonsen, may 1993, (c) digitizum 1993". Favourite. |
 | 3 | `mod.gw.bonustune` | 0:23 | Gravity Warrior |
 | 4 | `mod.gw.desert` | 1:01 | Gravity Warrior |
@@ -48,7 +57,7 @@ ProTracker 2.3D engine compiled to WebAssembly, then mixed and mastered:
 Tools (need a checkout of the app at `../javascriptmusic`, or set `JAVASCRIPTMUSIC`):
 
 ```sh
-node tools/mod2song.mjs modules/mod.comp.test comp-test "Bølger mot klippen"   # convert a module
+node tools/mod2song.mjs "modules/mod.bolger mot klippen" comp-test "Bølger mot klippen"   # convert a module
 node tools/mod2song.mjs modules/mod.gw.shop gw-shop "Gravity Warrior: Shop" --fade   # a loop: repeat, then fade out
 node tools/render.mjs comp-test       # render renders/comp-test.wav + the app's loudness report
 node tools/render.mjs comp-test --auto   # set mastering.gainDb / limiterCeilingDb in synth.ts: -14 LUFS, -1 dBTP,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upscale a module's samples with AudioSR, for the engine's hi-res path.
 
-    python tools/upscale.py modules/mod.comp.test comptest [--samples 1,3,4] [--steps 50]
+    python tools/upscale.py "modules/mod.bolger mot klippen" comptest [--samples 1,3,4] [--steps 50]
 
 Writes faust/protracker/samples/<stem>_hires.ts (HIRES_INFO + HIRES_DATA).
 Needs: audiosr (pip install audiosr; "setuptools<70" for its librosa), numpy, scipy.

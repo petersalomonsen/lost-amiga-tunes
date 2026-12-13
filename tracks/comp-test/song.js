@@ -1,5 +1,5 @@
 // Bølger mot klippen
-// Peter J. Salomonsen, 1993. Converted from the ProTracker module mod.comp.test.
+// Peter J. Salomonsen, 1993. Converted from the ProTracker module "mod.bolger mot klippen" (also saved as mod.comp.test).
 //
 // The patterns below are the original module data, one line per row and one
 // cell per channel: note, sample (hex), effect (hex), as ProTracker shows them.

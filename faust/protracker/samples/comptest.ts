@@ -1,4 +1,4 @@
-// comp.test: samples converted from mod.comp.test by tools/mod2song.mjs. Do not edit.
+// comp.test: samples converted from "mod.bolger mot klippen" (also saved as mod.comp.test) by tools/mod2song.mjs. Do not edit.
 
 // Per sample 1..31: offset, length, finetune, volume, loop start, loop length (bytes)
 export const SAMPLE_INFO: StaticArray<i32> = [

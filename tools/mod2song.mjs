@@ -6,7 +6,7 @@
 //   tracks/<id>/synth.ts               only written if it does not exist yet (it holds the mix/master)
 //   wasmmusic.config.json              the track is added to "allsongs" (the app's song switcher)
 //
-// usage: node tools/mod2song.mjs modules/mod.comp.test comp-test "Bølger mot klippen" [--fade]
+// usage: node tools/mod2song.mjs "modules/mod.bolger mot klippen" comp-test "Bølger mot klippen" [--fade]
 
 import fs from 'node:fs';
 import path from 'node:path';
