@@ -122,9 +122,16 @@ pitch) correlate 1.000 at the median, with 97–100 % of windows above 0.9.
 
 ## License
 
-Copyright (c) 1993-2026 Peter Johan Salomonsen. All rights reserved: see [LICENSE](LICENSE).
-The original modules in `modules/` may be shared freely and unmodified in the demoscene and
-module archives, in the spirit of Amiga Music Preservation (LICENSE, section 5). The
-original sounds on the sample cassettes the samples were recorded from belong to their owners.
-Third-party components (the pt2-clone replayer port, the Faust libraries) keep their own
-licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The code is open source under the **MIT License**: the tools, the ProTracker replayer
+(`faust/protracker/engine.ts`), the Faust effects, the mix and master code
+(`tracks/*/synth.ts`), the runtime in each `song.js`, and my 1993 Amiga sample tools.
+Use them in your own projects.
+
+The music is **not**: the compositions, the pattern data, the samples, the recordings and
+the artwork are Copyright (c) 1993-2026 Peter Johan Salomonsen, all rights reserved.
+The original modules in `modules/` may still be shared freely and unmodified in the
+demoscene and module archives, in the spirit of Amiga Music Preservation. To use the
+music in a production of your own, ask.
+
+See [LICENSE](LICENSE) for the details, and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
+for pt2-clone (BSD-3), the Faust libraries and the fonts.

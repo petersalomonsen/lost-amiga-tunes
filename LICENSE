@@ -1,55 +1,103 @@
 The Lost Amiga Tunes
-Copyright (c) 1993-2026 Peter Johan Salomonsen ("Peter Salomonsen"). All rights reserved.
+Copyright (c) 1993-2026 Peter Johan Salomonsen ("Peter Salomonsen").
 
-1. What is mine
+This repository holds two kinds of work under different terms: the code, which is open
+source under the MIT License (section 1), and the music, which is not (section 2).
 
-Except as stated in sections 2 and 4, everything in this repository is the
-exclusive property of Peter Johan Salomonsen, including:
+1. The code: MIT License
+
+The following are licensed under the MIT License below:
+
+  - tools/, except tools/fonts/ (see THIRD-PARTY-NOTICES.md): the module converter,
+    the ProTracker runtime, the render and album scripts, the cover generator and the
+    sample upscaler;
+  - the ProTracker runtime section of each tracks/*/song.js (the code after the
+    order list, copied in from tools/protracker-runtime.js);
+  - tracks/*/synth.ts: the mix and mastering code;
+  - faust/*.dsp and faust/*.ts: the stereo, exciter and room effects;
+  - faust/protracker/engine.ts: the ProTracker replayer and Paula emulation, subject to
+    section 5;
+  - amiga-tools/: my 1993 68000 sources for recording and processing samples.
+
+  MIT License
+
+  Copyright (c) 1993-2026 Peter Johan Salomonsen
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The MIT License covers the code only. It grants no rights in the music it plays or
+produces (section 2): running the code on the modules, pattern data or samples here, or
+the output of doing so, gives no license to that music.
+
+2. The music: all rights reserved
+
+Everything in this repository that is not listed in section 1 is the exclusive property
+of Peter Johan Salomonsen, all rights reserved, including:
 
   - the musical compositions;
   - the module programming: patterns, sequencing and arrangement in the original
     ProTracker modules (modules/) and in the data converted from them
-    (tracks/*/song.js);
+    (tracks/*/song.js, except the runtime section listed in section 1);
   - the sound recordings and masters of the album;
   - the sample recordings: the sounds as recorded into the Amiga, and their editing
     and processing (looping, filtering and other post-processing), in modules/ and
     faust/protracker/samples/;
-  - the mixing and mastering settings (tracks/*/synth.ts) and the Faust effects
-    (faust/*.dsp);
-  - the source code of the tools and the engine (tools/, faust/, amiga-tools/),
-    subject to section 4;
-  - album metadata, titles and artwork.
+  - album metadata, titles and artwork (artwork/, album.json), including the cover
+    produced by tools/cover.py.
 
-2. Source sounds
+Except as stated in sections 5 and 6, no part of the music may be reproduced,
+distributed, publicly performed, broadcast, communicated to the public, adapted,
+remixed, sampled or otherwise used without the prior written permission of the
+copyright holder. Access to this repository, or to any copy of it, does not grant any
+license or other right in the music.
+
+3. Source sounds
 
 Many samples were recorded from commercial sample cassettes. The copyright in those
 original source recordings belongs to their respective owners, and no claim is made
-to it. The claim in section 1 covers the recording, editing and processing of those
+to it. The claim in section 2 covers the recording, editing and processing of those
 sounds, and their use in the compositions and recordings above.
 
-3. "Digitizum"
+4. "Digitizum"
 
-Some modules and sources carry the credit "(c) digitizum 1993" or "Digitizum
-Projects". Digitizum was a working name for a project that never became a company or
-any other legal entity. The copyright in these works has always been held personally
-by Peter Johan Salomonsen.
+Some modules and sources carry the credit "(c) digitizum 1992", "(c) digitizum 1993" or
+"Digitizum Projects". Digitizum was a working name for a project that never became a
+company or any other legal entity. The copyright in these works has always been held
+personally by Peter Johan Salomonsen.
 
-4. Third-party components
+5. Third-party components
 
-Parts of this repository are derived from third-party software and remain under their
+Parts of this repository are derived from third-party work and remain under their
 own licenses, reproduced in THIRD-PARTY-NOTICES.md:
 
   - faust/protracker/engine.ts contains code ported from pt2-clone
     (BSD 3-Clause License, Copyright (c) 2010-2026 Olav Sørensen);
   - faust/*.ts are generated by the Faust compiler from faust/*.dsp, which use the
     Faust standard libraries (STK-4.3 license, and LGPL with an exception for
-    compiled code).
+    compiled code);
+  - tools/fonts/ holds the VT323 and Monoton fonts (SIL Open Font License 1.1).
 
 Nothing in this file restricts the rights those licenses grant for those portions.
 Peter Johan Salomonsen's own modifications and additions to them are covered by
 section 1.
 
-5. Sharing the original modules
+6. Sharing the original modules
 
 In the spirit of Amiga Music Preservation, anyone may copy, archive and share the
 original ProTracker modules in modules/, and play them in any player, provided that:
@@ -63,12 +111,3 @@ original ProTracker modules in modules/, and play them in any player, provided t
 This permission covers the original module files only, not the album recordings,
 the remastered versions or anything else in this repository. Using the music in a
 production of your own (a demo, a game, a video or a remix) needs permission; ask.
-
-6. No other license granted
-
-Except as stated in sections 4 and 5, and to the extent of the rights described in
-section 1, no part of this repository may be
-reproduced, distributed, publicly performed, broadcast, communicated to the public,
-adapted, remixed, sampled or otherwise used without the prior written permission of
-the copyright holder. Access to this repository, or to any copy of it, does not grant
-any license or other right.
