@@ -13,6 +13,10 @@ under the name *Lappland Commando Force* (hence `mod.lcf.hiscore`).
 Spotify, Apple Music and the other streaming services:
 **<https://distrokid.com/hyperfollow/petersalomonsen/the-lost-amiga-tunes>**
 
+Or play the whole album live in your browser, from the code in this repository:
+**[open it in WebAssembly Music](https://webassemblymusic.pages.dev/?gitrepo=lost-amiga-tunes&remote=https://webassemblymusic.pages.dev/gitproxy/github.com/petersalomonsen/lost-amiga-tunes.git)**.
+Press play, pick another track in the song list, and edit the patterns or the mix as it plays.
+
 ## Source modules (`modules/`)
 
 | # | Module | Length | Notes |
