@@ -58,7 +58,7 @@ ProTracker 2.3D engine compiled to WebAssembly, then mixed and mastered:
 | `wasmmusic.config.json` | the track list for the app's song switcher |
 | `album.json`, `tools/album.mjs` | running order and titles; renders the distribution WAVs to `album/` |
 | `artwork/cover.png`, `tools/cover.py` | the album cover (3000×3000): pattern 5 of Gravity Warrior's Hiscore in phosphor green, neon title (`python tools/cover.py`, needs Pillow) |
-| `amiga-tools/` | my 1993 68000 sources for recording and processing the samples (see its README) |
+| `amiga-tools/` | what survives of my 1993 sample loop tool (see its README) |
 
 Tools (need a checkout of the app at `../javascriptmusic`, or set `JAVASCRIPTMUSIC`):
 
@@ -128,7 +128,7 @@ pitch) correlate 1.000 at the median, with 97–100 % of windows above 0.9.
 
 The code is open source under the **MIT License**: the tools, the ProTracker replayer
 (`faust/protracker/engine.ts`), the Faust effects, the mix and master code
-(`tracks/*/synth.ts`), the runtime in each `song.js`, and my 1993 Amiga sample tools.
+(`tracks/*/synth.ts`), the runtime in each `song.js`, and what survives of my 1993 sample loop tool.
 Use them in your own projects.
 
 The music is **not**: the compositions, the pattern data, the samples, the recordings and

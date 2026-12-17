@@ -17,7 +17,7 @@ The following are licensed under the MIT License below:
   - faust/*.dsp and faust/*.ts: the stereo, exciter and room effects;
   - faust/protracker/engine.ts: the ProTracker replayer and Paula emulation, subject to
     section 5;
-  - amiga-tools/: my 1993 68000 sources for recording and processing samples.
+  - amiga-tools/: what survives of my 1993 sample loop tool.
 
   MIT License
 
