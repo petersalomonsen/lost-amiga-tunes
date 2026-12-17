@@ -2,15 +2,15 @@
 
 Album project: ProTracker modules I made on the Amiga in the early 1990s,
 most of them written for *Gravity Warrior*, a game we worked on in
-Pure Metal Coders (PMC) that was never released.
+Pure Metal Coders (PMC) that was never released. The game was later also worked on
+under the name *Lappland Commando Force* (hence `mod.lcf.hiscore`).
 
 ## Listen
 
 [![The Lost Amiga Tunes](artwork/cover-preview.png)](https://distrokid.com/hyperfollow/petersalomonsen/the-lost-amiga-tunes)
 
-**The Lost Amiga Tunes** by Peter Salomonsen is out on **December 16, 2026** on
-Spotify, Apple Music and the other streaming services.
-Pre-save it, or listen once it's out:
+**The Lost Amiga Tunes** by Peter Salomonsen is out now (December 16, 2026) on
+Spotify, Apple Music and the other streaming services:
 **<https://distrokid.com/hyperfollow/petersalomonsen/the-lost-amiga-tunes>**
 
 ## Source modules (`modules/`)
@@ -31,8 +31,10 @@ Pre-save it, or listen once it's out:
 
 Total about 11:16. Order above is the source list, not a running order.
 
-The original modules are kept unchanged. The full archive of my Amiga work
-is in the `amigastuff` repo.
+The modules are kept as they were on the Amiga. The one change: sample 1 of
+`mod.bolger mot klippen` was renamed to `#peter j. salomonsen`, like the others, so the
+credit shows in any player (it held the Polysix bass, which is unchanged).
+They come from my private archive of Amiga work.
 
 ## Remaster project (WebAssembly Music)
 

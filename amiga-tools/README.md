@@ -12,5 +12,4 @@ byte as they were on the Amiga (Latin-1 text).
 | `filter.s` | Real-time filter on the sampler input, the same structure as `exciter.s`. |
 | `pitchshift.S` | Real-time pitch shift on the sampler input ("Pitchshiftv1.1"). |
 
-Copies are also kept in the Amiga archive (`amigastuff`: `gravity-warrior/dev-disk/Editor/`
-and `code/digitizum/`).
+The originals are kept in my private archive of Amiga work.
