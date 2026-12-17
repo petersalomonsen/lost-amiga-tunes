@@ -17,7 +17,6 @@ The following are licensed under the MIT License below:
   - faust/*.dsp and faust/*.ts: the stereo, exciter and room effects;
   - faust/protracker/engine.ts: the ProTracker replayer and Paula emulation, subject to
     section 5;
-  - amiga-tools/: what survives of my 1993 sample loop tool.
 
   MIT License
 
@@ -76,10 +75,10 @@ sounds, and their use in the compositions and recordings above.
 
 4. "Digitizum"
 
-Some modules and sources carry the credit "(c) digitizum 1992", "(c) digitizum 1993" or
-"Digitizum Projects". Digitizum was a working name for a project that never became a
-company or any other legal entity. The copyright in these works has always been held
-personally by Peter Johan Salomonsen.
+Some modules carry the credit "digitizum 1992" or "(c) digitizum 1993". Digitizum was
+the name of the team behind the game, not a company or any other legal entity. The
+music and the samples in this repository were composed and made by Peter Johan
+Salomonsen, who holds the copyright in them personally.
 
 5. Third-party components
 
