@@ -17,6 +17,13 @@ Or play the whole album live in your browser, from the code in this repository:
 **[open it in WebAssembly Music](https://webassemblymusic.pages.dev/?gitrepo=lost-amiga-tunes&remote=https://webassemblymusic.pages.dev/gitproxy/github.com/petersalomonsen/lost-amiga-tunes.git)**.
 Press play, pick another track in the song list, and edit the patterns or the mix as it plays.
 
+### The setup in one minute
+
+[![Remastering Amiga ProTracker modules: my setup (video)](artwork/setup-video.jpg)](https://youtu.be/551i7Q1QKdQ)
+
+▶ [Watch on YouTube](https://youtu.be/551i7Q1QKdQ): the patterns as code, following the
+music as it plays, the Faust effects, and short parts of a few songs.
+
 ## Source modules (`modules/`)
 
 | # | Module | Length | Notes |
